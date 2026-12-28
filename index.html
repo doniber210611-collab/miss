@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4eee3">
+<title>Un regalo especial para Miss — Lector PDF</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{color-scheme:light;--bg:#f4eee3;--bar:#fffaf2;--card:#fffdf9;--ink:#29251f;--muted:#756d61;--line:#e5dac9;--accent:#a85d25;--accent2:#87451b;--soft:#f5e7d8;--shadow:0 18px 55px #46321d20;--paper:#fff;--paper-ink:#242424}
+:root[data-theme="sepia"]{--bg:#e8d9bf;--bar:#f4e9d5;--card:#fbf1df;--ink:#3c3023;--muted:#76634d;--line:#d5c09e;--accent:#8d4d20;--accent2:#6f3916;--soft:#ead8bd;--paper:#fbf0dc;--paper-ink:#382d21}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#171719;--bar:#222226;--card:#29292e;--ink:#f3f0eb;--muted:#aaa4a0;--line:#414047;--accent:#d28a4c;--accent2:#b87336;--soft:#493525;--paper:#fff;--paper-ink:#222}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;font-family:"DM Sans",sans-serif;background:var(--bg);color:var(--ink)}body{display:flex;flex-direction:column;overflow:hidden}
+button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.38;cursor:not-allowed}
+.topbar,.bottombar{background:var(--bar);border-color:var(--line);display:flex;align-items:center;gap:9px;flex-shrink:0;z-index:5}
+.topbar{min-height:62px;padding:9px 16px;border-bottom:1px solid var(--line);justify-content:space-between}
+.brand{font-weight:700;white-space:nowrap}.brand small{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.toolbar-group{display:flex;align-items:center;gap:6px}.controls{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:8px 11px;font-size:12px;font-weight:600;transition:.18s ease;white-space:nowrap}
+.btn:hover{background:var(--soft);border-color:var(--accent)}.btn.primary{background:var(--accent);border-color:var(--accent);color:white}.btn.primary:hover{background:var(--accent2)}.btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.page-jump{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:12px}.page-jump input{width:54px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px;text-align:center;color:var(--ink)}
+main{position:relative;flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;padding:24px;touch-action:pan-x pan-y pinch-zoom}
+.welcome{width:min(100%,490px);background:var(--card);border:1px solid var(--line);border-radius:28px;padding:42px 38px;text-align:center;box-shadow:var(--shadow);animation:rise .5s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.gift-icon{width:76px;height:76px;border-radius:24px;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-size:36px;margin:0 auto 20px;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.2em;color:var(--accent);font-weight:700}
+h1{font:700 clamp(26px,5vw,35px) "Playfair Display",serif;line-height:1.15;margin:10px 0 12px}
+.welcome p{color:var(--muted);font-size:14px;line-height:1.75;margin:0 auto 25px;max-width:360px}
+.welcome .btn{font-size:14px;padding:13px 24px;border-radius:12px}
+.hidden{display:none!important}
+#stage{display:flex;align-items:center;justify-content:center;gap:10px;margin:auto;perspective:1800px;max-width:100%;transition:opacity .18s ease}
+.page{position:relative;background:var(--paper);box-shadow:var(--shadow);overflow:hidden;border-radius:4px;transform-origin:left center;backface-visibility:hidden}
+.page canvas{display:block;max-width:none}
+#stage.double .page:first-child{border-radius:5px 1px 1px 5px;box-shadow:-5px 10px 25px #00000012, inset -8px 0 12px -12px #000}
+#stage.double .page:last-child{border-radius:1px 5px 5px 1px;box-shadow:5px 10px 25px #00000012,inset 8px 0 12px -12px #000}
+#stage.flip-next .page:last-child{animation:flipNext .28s ease}
+#stage.flip-prev .page:first-child{animation:flipPrev .28s ease}
+@keyframes flipNext{0%{transform:rotateY(0);opacity:1}45%{transform:rotateY(-10deg);opacity:.65}100%{transform:rotateY(0);opacity:1}}
+@keyframes flipPrev{0%{transform:rotateY(0);opacity:1}45%{transform:rotateY(10deg);opacity:.65}100%{transform:rotateY(0);opacity:1}}
+.edge{position:fixed;top:70px;bottom:76px;width:9%;max-width:90px;z-index:3;border:0;background:transparent;color:var(--ink);opacity:0;transition:.2s;font-size:30px}.edge:hover{opacity:1}.edge.left{left:0}.edge.right{right:0}
+.bottombar{min-height:68px;border-top:1px solid var(--line);padding:10px 18px;justify-content:center;gap:18px}.bottombar .btn{min-width:130px;padding:10px 16px}.status{font-size:12px;color:var(--muted);min-width:70px;text-align:center}
+#loading{position:fixed;inset:0;z-index:20;background:#f4eee3d9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#29251f}
+.spinner{width:36px;height:36px;border:3px solid #d9cbb8;border-top-color:#a85d25;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+#error{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:30;width:min(92%,620px);background:#a83232;color:#fff;border-radius:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;box-shadow:var(--shadow)}
+.panel{position:fixed;right:14px;top:72px;z-index:15;width:min(330px,calc(100vw - 28px));max-height:70vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.panel h2{font-size:15px;margin:0}.bookmark-row{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:7px;font-size:12px}.bookmark-row button:first-child{flex:1;text-align:left;border:0;background:none;color:var(--ink);font-weight:600}.bookmark-row button:last-child{padding:5px 8px}
+#fileInput{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.hint{font-size:11px;color:var(--muted);margin-top:15px}
+@media(max-width:900px){.topbar{align-items:flex-start;flex-direction:column;padding:9px 12px;gap:8px}.toolbar-row{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px}.controls{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:2px}.controls .btn{flex-shrink:0}main{padding:12px}.edge{display:none}}
+@media(max-width:520px){.welcome{padding:34px 23px}.bottombar{justify-content:space-between;gap:8px;padding:9px}.bottombar .btn{min-width:0;flex:1;padding:10px 7px;font-size:12px}.status{min-width:58px;font-size:11px}.brand small{display:none}.topbar{min-height:0}.page-jump{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<input id="fileInput" type="file" accept="application/pdf,.pdf">
+<header id="toolbar" class="topbar hidden">
+  <div class="toolbar-row" style="display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%">
+    <div class="toolbar-group">
+      <label for="fileInput" class="btn primary">Abrir PDF</label>
+      <div class="brand"><span id="docTitle">Tu libro</span><small>Lector personal</small></div>
+    </div>
+    <div class="page-jump"><span>Pág.</span><input id="pageInput" type="number" min="1" value="1" aria-label="Ir a página"><span>/ <b id="pageTotal">0</b></span></div>
+  </div>
+  <div class="controls">
+    <button class="btn" id="viewBtn">2 hojas</button>
+    <button class="btn" id="zoomOut" aria-label="Alejar">−</button>
+    <button class="btn" id="zoomReset">100%</button>
+    <button class="btn" id="zoomIn" aria-label="Acercar">+</button>
+    <button class="btn" id="contrastBtn">Contraste HD</button>
+    <button class="btn" id="soundBtn">Sonido: Off</button>
+    <button class="btn" id="bookmarkBtn">🔖 <span id="bookmarkCount">0</span></button>
+    <button class="btn" id="themeBtn">Tema: Claro</button>
+    <button class="btn" id="fullBtn" title="Pantalla completa">⛶</button>
+  </div>
+</header>
+
+<main id="viewport">
+  <section id="gift" class="welcome">
+    <div class="gift-icon">🎁</div>
+    <div class="eyebrow">Con mucho aprecio</div>
+    <h1>Un regalo especial para Miss</h1>
+    <p>Hecho con cariño para que disfrutes tus lecturas como en un libro de verdad.</p>
+    <button class="btn primary" id="openGift">Abrir regalo ✨</button>
+  </section>
+  <section id="welcome" class="welcome hidden">
+    <div class="gift-icon">📖</div>
+    <div class="eyebrow">Tu rincón de lectura</div>
+    <h1>Lector de libros PDF</h1>
+    <p>Elegí un libro y disfrutalo a tu manera: una o dos páginas, zoom, marcadores, modo sepia u oscuro y una experiencia cómoda en PC o celular.</p>
+    <label for="fileInput" class="btn primary">Elegir PDF</label>
+    <div class="hint">En computadora también podés arrastrar y soltar el archivo acá.</div>
+  </section>
+  <div id="stage" class="hidden">
+    <div class="page" id="leftBox"><canvas id="leftCanvas"></canvas></div>
+    <div class="page hidden" id="rightBox"><canvas id="rightCanvas"></canvas></div>
+  </div>
+  <button id="edgePrev" class="edge left hidden" aria-label="Página anterior">‹</button>
+  <button id="edgeNext" class="edge right hidden" aria-label="Página siguiente">›</button>
+</main>
+
+<footer id="bottom" class="bottombar hidden">
+  <button class="btn" id="prevBtn">← Anterior</button>
+  <span class="status" id="status">1 / 1</span>
+  <button class="btn primary" id="nextBtn">Siguiente →</button>
+</footer>
+
+<aside id="bookmarksPanel" class="panel hidden">
+  <div class="panel-head"><h2>Mis marcadores</h2><button class="btn" id="closeBookmarks">Cerrar</button></div>
+  <button class="btn primary" id="addBookmark" style="width:100%">＋ Guardar página actual</button>
+  <div id="bookmarkList" style="margin-top:10px"></div>
+</aside>
+<div id="error" class="hidden" role="alert"><span id="errorText"></span><button class="btn" id="closeError" style="color:white;border-color:#ffffff66">Cerrar</button></div>
+<div id="loading" class="hidden"><div class="spinner"></div><strong id="loadingText">Preparando tu libro…</strong></div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const els = {
+  file:$('fileInput'),toolbar:$('toolbar'),bottom:$('bottom'),gift:$('gift'),welcome:$('welcome'),
+  viewport:$('viewport'),stage:$('stage'),leftBox:$('leftBox'),rightBox:$('rightBox'),
+  left:$('leftCanvas'),right:$('rightCanvas'),pageInput:$('pageInput'),pageTotal:$('pageTotal'),
+  status:$('status'),docTitle:$('docTitle'),loading:$('loading'),loadingText:$('loadingText'),
+  error:$('error'),errorText:$('errorText'),panel:$('bookmarksPanel'),bookmarkList:$('bookmarkList')
+};
+const state = {
+  pdf:null, name:'', key:'', total:0, page:1, mode:innerWidth<760?'single':'double',
+  zoom:1, hd:false, sound:false, theme:0, bookmarks:[], renderId:0, audio:null
+};
+const themes = [{id:'light',label:'Claro'},{id:'sepia',label:'Sepia'},{id:'dark',label:'Oscuro'}];
+let renderTasks = [];
+const isMobile = () => innerWidth < 760;
+const clamp = (v,min,max) => Math.max(min,Math.min(max,v));
+
+function error(message){els.errorText.textContent=message;els.error.classList.remove('hidden')}
+function clearError(){els.error.classList.add('hidden')}
+function loading(show,message='Preparando tu libro…'){els.loadingText.textContent=message;els.loading.classList.toggle('hidden',!show)}
+function setVisible(el,visible){el.classList.toggle('hidden',!visible)}
+function storageKey(){return state.key ? 'miss_reader_bookmarks_'+state.key : null}
+function makeKey(file){
+  // Huella estable basada en nombre, tamaño y fecha; el PDF nunca se sube a internet.
+  const raw = `${file.name}|${file.size}|${file.lastModified}`;
+  let hash=2166136261;
+  for(let i=0;i<raw.length;i++){hash^=raw.charCodeAt(i);hash=Math.imul(hash,16777619)}
+  return (hash>>>0).toString(16);
+}
+function updateUI(){
+  $('viewBtn').textContent=state.mode==='double'?'2 hojas':'1 hoja';
+  $('viewBtn').classList.toggle('active',state.mode==='double');
+  els.stage.classList.toggle('double',state.mode==='double');
+  $('zoomReset').textContent=Math.round(state.zoom*100)+'%';
+  $('contrastBtn').classList.toggle('active',state.hd);
+  $('soundBtn').textContent='Sonido: '+(state.sound?'On':'Off');
+  $('soundBtn').classList.toggle('active',state.sound);
+  $('themeBtn').textContent='Tema: '+themes[state.theme].label;
+  els.pageInput.value=state.page;els.pageInput.max=state.total||1;els.pageTotal.textContent=state.total;
+  const end=state.mode==='double'&&state.page<state.total?Math.min(state.page+1,state.total):state.page;
+  els.status.textContent=state.page===end?`${state.page} / ${state.total}`:`${state.page}–${end} / ${state.total}`;
+  const step=state.mode==='double'?2:1;
+  $('prevBtn').disabled=state.page<=1;
+  $('nextBtn').disabled=state.page+step>state.total;
+  $('bookmarkCount').textContent=state.bookmarks.length;
+}
+function readBookmarks(){
+  state.bookmarks=[];
+  try{const parsed=JSON.parse(localStorage.getItem(storageKey())||'[]');if(Array.isArray(parsed))state.bookmarks=parsed.filter(n=>Number.isInteger(n)&&n>=1&&n<=state.total).sort((a,b)=>a-b)}catch(_){}
+  renderBookmarks();
+}
+function saveBookmarks(){
+  try{localStorage.setItem(storageKey(),JSON.stringify(state.bookmarks))}catch(_){error('El navegador no permitió guardar los marcadores.')}
+  renderBookmarks();
+}
+function renderBookmarks(){
+  els.bookmarkList.replaceChildren();
+  if(!state.bookmarks.length){const p=document.createElement('p');p.textContent='Todavía no guardaste marcadores.';p.style.cssText='text-align:center;color:var(--muted);font-size:12px;padding:12px';els.bookmarkList.append(p)}
+  state.bookmarks.forEach(n=>{
+    const row=document.createElement('div');row.className='bookmark-row';
+    const go=document.createElement('button');go.textContent='Página '+n;go.addEventListener('click',()=>{goTo(n);setVisible(els.panel,false)});
+    const del=document.createElement('button');del.className='btn';del.textContent='Quitar';del.addEventListener('click',()=>{state.bookmarks=state.bookmarks.filter(x=>x!==n);saveBookmarks()});
+    row.append(go,del);els.bookmarkList.append(row);
+  });
+  $('bookmarkCount').textContent=state.bookmarks.length;
+}
+function flipSound(){
+  if(!state.sound)return;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    if(!state.audio)state.audio=new AC();
+    const ctx=state.audio;if(ctx.state==='suspended')ctx.resume();
+    const duration=.075,size=Math.floor(ctx.sampleRate*duration),buffer=ctx.createBuffer(1,size,ctx.sampleRate),data=buffer.getChannelData(0);
+    for(let i=0;i<size;i++)data[i]=(Math.random()*2-1)*(1-i/size);
+    const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+    source.buffer=buffer;filter.type='bandpass';filter.frequency.value=1450;filter.Q.value=.8;
+    gain.gain.setValueAtTime(.045,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+duration);
+    source.connect(filter);filter.connect(gain);gain.connect(ctx.destination);source.start();
+  }catch(_){}
+}
+function cancelRenderTasks(){for(const task of renderTasks){try{task.cancel()}catch(_){}}renderTasks=[]}
+async function renderPage(number,canvas,box,maxW,maxH,renderId){
+  const page=await state.pdf.getPage(number);
+  if(renderId!==state.renderId)return;
+  const base=page.getViewport({scale:1});
+  const fit=Math.min(maxW/base.width,maxH/base.height);
+  const cssScale=clamp(fit*state.zoom,.2,4);
+  const width=Math.max(1,Math.floor(base.width*cssScale)),height=Math.max(1,Math.floor(base.height*cssScale));
+  const dpr=Math.min(devicePixelRatio||1,2);
+  let pixelScale=cssScale*dpr;
+  const maxDim=isMobile()?2200:3200;
+  const projected=Math.max(base.width*pixelScale,base.height*pixelScale);
+  if(projected>maxDim)pixelScale*=maxDim/projected;
+  const viewport=page.getViewport({scale:pixelScale});
+  canvas.width=Math.max(1,Math.floor(viewport.width));canvas.height=Math.max(1,Math.floor(viewport.height));
+  canvas.style.width=width+'px';canvas.style.height=height+'px';box.style.width=width+'px';box.style.height=height+'px';
+  const ctx=canvas.getContext('2d',{alpha:false});
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+  const task=page.render({canvasContext:ctx,viewport});renderTasks.push(task);
+  try{await task.promise}catch(e){if(e?.name!=='RenderingCancelledException')throw e}
+  if(renderId!==state.renderId)return;
+}
+async function renderSpread(direction=null){
+  if(!state.pdf)return;
+  const renderId=++state.renderId;cancelRenderTasks();
+  if(direction){els.stage.classList.remove('flip-next','flip-prev');void els.stage.offsetWidth;els.stage.classList.add(direction==='next'?'flip-next':'flip-prev')}
+  loading(true,`Cargando página ${state.page}…`);
+  try{
+    const mobile=isMobile(),pad=mobile?24:56,gap=state.mode==='double'?10:0;
+    const maxW=Math.max(180,els.viewport.clientWidth-pad-gap),maxH=Math.max(220,els.viewport.clientHeight-(mobile?28:54));
+    const showRight=state.mode==='double'&&state.page+1<=state.total;
+    const pageW=showRight?(maxW-gap)/2:maxW;
+    setVisible(els.rightBox,showRight);
+    await renderPage(state.page,els.left,els.leftBox,pageW,maxH,renderId);
+    if(showRight&&renderId===state.renderId)await renderPage(state.page+1,els.right,els.rightBox,pageW,maxH,renderId);
+    if(renderId===state.renderId){updateUI();els.stage.classList.remove('flip-next','flip-prev')}
+  }catch(e){if(e?.name!=='RenderingCancelledException')error('No se pudo mostrar esta página. '+(e.message||''))}
+  finally{if(renderId===state.renderId)loading(false)}
+}
+async function loadPDF(file){
+  if(!file)return;clearError();
+  if(!window.pdfjsLib){error('No se pudo cargar PDF.js. Revisá tu conexión a internet y recargá la página.');return}
+  if(file.type!=='application/pdf'&&!/\.pdf$/i.test(file.name)){error('El archivo seleccionado no parece ser un PDF.');return}
+  loading(true,'Abriendo '+file.name+'…');
+  try{
+    const bytes=await file.arrayBuffer();
+    const task=pdfjsLib.getDocument({data:new Uint8Array(bytes)});
+    const doc=await task.promise;
+    if(state.pdf){try{await state.pdf.destroy()}catch(_){}}
+    state.pdf=doc;state.name=file.name;state.key=makeKey(file);state.total=doc.numPages;state.page=1;state.zoom=1;state.mode=isMobile()?'single':'double';
+    els.docTitle.textContent=file.name;setVisible(els.gift,false);setVisible(els.welcome,false);
+    setVisible(els.toolbar,true);setVisible(els.bottom,true);setVisible(els.stage,true);
+    setVisible($('edgePrev'),!isMobile());setVisible($('edgeNext'),!isMobile());
+    readBookmarks();await renderSpread();
+  }catch(e){error('No se pudo abrir el PDF. Puede estar dañado, protegido o no ser compatible. '+(e.message||''))}
+  finally{loading(false)}
+}
+function goTo(n,direction=null){
+  if(!state.pdf)return;
+  const target=clamp(parseInt(n,10)||1,1,state.total);
+  if(target===state.page)return;
+  state.page=target;flipSound();renderSpread(direction);
+}
+function prev(){goTo(Math.max(1,state.page-(state.mode==='double'?2:1)),'prev')}
+function next(){const step=state.mode==='double'?2:1;if(state.page+step<=state.total)goTo(state.page+step,'next')}
+
+$('openGift').addEventListener('click',()=>{setVisible(els.gift,false);setVisible(els.welcome,true)});
+els.file.addEventListener('change',e=>{if(e.target.files?.[0])loadPDF(e.target.files[0]);e.target.value=''});
+$('closeError').addEventListener('click',clearError);
+$('prevBtn').addEventListener('click',prev);$('nextBtn').addEventListener('click',next);
+$('edgePrev').addEventListener('click',prev);$('edgeNext').addEventListener('click',next);
+els.pageInput.addEventListener('change',()=>goTo(els.pageInput.value));
+els.pageInput.addEventListener('keydown',e=>{if(e.key==='Enter'){goTo(els.pageInput.value);els.pageInput.blur()}});
+$('viewBtn').addEventListener('click',()=>{state.mode=state.mode==='double'?'single':'double';state.zoom=1;renderSpread()});
+$('zoomIn').addEventListener('click',()=>{state.zoom=clamp(+(state.zoom+.2).toFixed(2),.6,2.5);renderSpread()});
+$('zoomOut').addEventListener('click',()=>{state.zoom=clamp(+(state.zoom-.2).toFixed(2),.6,2.5);renderSpread()});
+$('zoomReset').addEventListener('click',()=>{state.zoom=1;renderSpread()});
+$('contrastBtn').addEventListener('click',()=>{state.hd=!state.hd;document.body.classList.toggle('hd',state.hd);document.querySelectorAll('.page canvas').forEach(c=>c.style.filter=state.hd?'contrast(1.16) brightness(1.025)':'');$('contrastBtn').classList.toggle('active',state.hd)});
+$('soundBtn').addEventListener('click',()=>{state.sound=!state.sound;updateUI()});
+$('bookmarkBtn').addEventListener('click',()=>setVisible(els.panel,els.panel.classList.contains('hidden')));
+$('closeBookmarks').addEventListener('click',()=>setVisible(els.panel,false));
+$('addBookmark').addEventListener('click',()=>{if(!state.pdf)return;if(!state.bookmarks.includes(state.page)){state.bookmarks.push(state.page);state.bookmarks.sort((a,b)=>a-b);saveBookmarks()}});
+$('themeBtn').addEventListener('click',()=>{state.theme=(state.theme+1)%themes.length;const id=themes[state.theme].id;if(id==='light')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=id;updateUI()});
+$('fullBtn').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(_){error('Tu navegador no permite activar pantalla completa.')}});
+document.addEventListener('keydown',e=>{
+  if(!state.pdf||['INPUT','TEXTAREA'].includes(document.activeElement?.tagName))return;
+  if(e.key==='ArrowLeft'){e.preventDefault();prev()}if(e.key==='ArrowRight'){e.preventDefault();next()}
+  if(e.key==='Escape')setVisible(els.panel,false);
+});
+let touchX=0,touchY=0;
+els.viewport.addEventListener('touchstart',e=>{if(e.touches.length===1){touchX=e.touches[0].clientX;touchY=e.touches[0].clientY}},{passive:true});
+els.viewport.addEventListener('touchend',e=>{
+  if(!state.pdf||state.zoom>1.05||e.changedTouches.length!==1)return;
+  const dx=e.changedTouches[0].clientX-touchX,dy=e.changedTouches[0].clientY-touchY;
+  if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.35){if(dx<0)next();else prev()}
+},{passive:true});
+['dragenter','dragover'].forEach(type=>els.viewport.addEventListener(type,e=>{e.preventDefault();els.welcome.style.borderColor='var(--accent)'}));
+['dragleave','drop'].forEach(type=>els.viewport.addEventListener(type,e=>{e.preventDefault();els.welcome.style.borderColor=''}));
+els.viewport.addEventListener('drop',e=>{const f=e.dataTransfer?.files?.[0];if(f)loadPDF(f)});
+let resizeTimer;
+window.addEventListener('resize',()=>{if(!state.pdf)return;clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(isMobile()&&state.mode==='double')state.mode='single';setVisible($('edgePrev'),!isMobile());setVisible($('edgeNext'),!isMobile());renderSpread()},180)});
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+})();
+</script>
+</body>
+</html>
